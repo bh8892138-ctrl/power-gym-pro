@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Power Gym Pro | نظام إدارة الصالات الرياضية المتكامل</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="نظام متكامل لإدارة الصالات الرياضية - تتبع الأعضاء، الاشتراكات، الحضور عبر QR Code، المدفوعات، وخطط التمارين">
+    <meta name="author" content="Power Gym Pro">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Power Gym Pro">
+    <meta property="og:description" content="نظام إدارة صالات رياضية احترافي">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/1048/1048953.png">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- QR Code Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>POWER <span>GYM</span></h2>
+            <p>PRO</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="#" class="nav-item" data-page="members">
+                <i class="fas fa-users"></i>
+                <span>الأعضاء</span>
+            </a>
+            <a href="#" class="nav-item" data-page="attendance">
+                <i class="fas fa-calendar-check"></i>
+                <span>الحضور</span>
+            </a>
+            <a href="#" class="nav-item" data-page="payments">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>المدفوعات</span>
+            </a>
+            <a href="#" class="nav-item" data-page="workout">
+                <i class="fas fa-dumbbell"></i>
+                <span>خطط التمارين</span>
+            </a>
+            <a href="#" class="nav-item" data-page="nutrition">
+                <i class="fas fa-apple-alt"></i>
+                <span>الخطط الغذائية</span>
+            </a>
+            <a href="#" class="nav-item" data-page="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>تتبع التقدم</span>
+            </a>
+            <a href="#" class="nav-item" data-page="bmi">
+                <i class="fas fa-calculator"></i>
+                <span>حاسبة BMI</span>
+            </a>
+            <a href="#" class="nav-item" data-page="timer">
+                <i class="fas fa-hourglass-half"></i>
+                <span>مؤقت التمرين</span>
+            </a>
+            <a href="#" class="nav-item" data-page="calendar">
+                <i class="fas fa-calendar-alt"></i>
+                <span>التقويم</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="themeToggleSidebar" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+                <span>المظهر الداكن</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="top-header">
+            <button id="menuToggle" class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-title">
+                <h1 id="pageTitle">لوحة التحكم</h1>
+            </div>
+            <div class="header-actions">
+                <div class="notification-bell" id="notificationBell">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notificationBadge">0</span>
+                    <div class="notifications-dropdown" id="notificationsDropdown">
+                        <div class="dropdown-header">الإشعارات</div>
+                        <div id="notificationsList"></div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>مدير النظام</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page active">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalMembers">0</h3>
+                        <p>إجمالي الأعضاء</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="activeSubscriptions">0</h3>
+                        <p>اشتراكات نشطة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="monthlyRevenue">0</h3>
+                        <p>الإيرادات الشهرية</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="expiredSubscriptions">0</h3>
+                        <p>اشتراكات منتهية</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="todayAttendanceStat">0</h3>
+                        <p>حضور اليوم</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-simple"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="newMembersThisMonth">0</h3>
+                        <p>أعضاء جدد هذا الشهر</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div class="alerts-section" id="alertsSection"></div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3>الإيرادات الشهرية</h3>
+                    <canvas id="revenueChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>توزيع الاشتراكات</h3>
+                    <canvas id="subscriptionChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Members -->
+            <div class="recent-section">
+                <div class="section-header">
+                    <h3>آخر الأعضاء المنضمين</h3>
+                    <button id="exportMembersReport" class="btn-small">
+                        <i class="fas fa-file-pdf"></i> تصدير PDF
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="recentMembersTable">
+                        <thead>
+                            <tr><th>الاسم</th><th>الهاتف</th><th>الباقة</th><th>تاريخ الانضمام</th></tr>
+                        </thead>
+                        <tbody id="recentMembersList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Page -->
+        <div id="membersPage" class="page">
+            <div class="page-header">
+                <h2>إدارة الأعضاء</h2>
+                <div class="header-buttons">
+                    <button id="addMemberBtn" class="btn-primary">
+                        <i class="fas fa-plus"></i> عضو جديد
+                    </button>
+                    <button id="exportMembersFullBtn" class="btn-secondary">
+                        <i class="fas fa-download"></i> تصدير الكل
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Search & Filter -->
+            <div class="filters-bar">
+                <input type="text" id="searchMember" placeholder="بحث بالاسم أو الهاتف..." class="search-input">
+                <select id="filterPlan" class="filter-select">
+                    <option value="all">كل الباقات</option>
+                    <option value="شهري">شهري</option>
+                    <option value="3 أشهر">3 أشهر</option>
+                    <option value="6 أشهر">6 أشهر</option>
+                    <option value="سنوي">سنوي</option>
+                </select>
+                <select id="filterStatus" class="filter-select">
+                    <option value="all">كل الحالات</option>
+                    <option value="active">نشط</option>
+                    <option value="expired">منتهي</option>
+                </select>
+            </div>
+
+            <!-- Members Table -->
+            <div class="table-responsive">
+                <table class="data-table" id="membersTable">
+                    <thead>
+                        <tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>الباقة</th><th>تاريخ البدء</th><th>تاريخ الانتهاء</th><th>الحالة</th><th>QR</th><th>الإجراءات</th></tr>
+                    </thead>
+                    <tbody id="membersList"></tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="membersPagination"></div>
+        </div>
+
+        <!-- Attendance Page -->
+        <div id="attendancePage" class="page">
+            <div class="page-header">
+                <h2>تسجيل الحضور</h2>
+                <div class="attendance-actions">
+                    <select id="attendanceMemberSelect" class="filter-select"></select>
+                    <button id="checkinBtn" class="btn-primary">
+                        <i class="fas fa-fingerprint"></i> تسجيل حضور
+                    </button>
+                    <button id="showQrScannerBtn" class="btn-primary">
+                        <i class="fas fa-qrcode"></i> مسح QR Code
+                    </button>
+                </div>
+            </div>
+            
+            <!-- QR Scanner -->
+            <div id="qr-reader" style="display:none; width:100%; max-width:500px; margin:20px auto;"></div>
+            
+            <div class="stats-row">
+                <div class="info-card">
+                    <h3>حضور اليوم</h3>
+                    <p id="todayAttendance">0</p>
+                </div>
+                <div class="info-card">
+                    <h3>إجمالي أيام التدريب</h3>
+                    <p id="totalTrainingDays">0</p>
+                </div>
+                <div class="info-card">
+                    <h3>معدل الحضور الشهري</h3>
+                    <p id="attendanceRate">0%</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <div class="section-header">
+                    <h3>سجل الحضور</h3>
+                    <button id="exportAttendanceBtn" class="btn-small">
+                        <i class="fas fa-file-pdf"></i> تصدير
+                    </button>
+                </div>
+                <table class="data-table" id="attendanceTable">
+                    <thead><tr><th>العضو</th><th>تاريخ الحضور</th><th>الوقت</th></tr></thead>
+                    <tbody id="attendanceList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payments Page -->
+        <div id="paymentsPage" class="page">
+            <div class="page-header">
+                <h2>المدفوعات</h2>
+                <div class="header-buttons">
+                    <button id="addPaymentBtn" class="btn-primary">
+                        <i class="fas fa-plus"></i> تسجيل دفعة
+                    </button>
+                    <button id="exportPaymentsBtn" class="btn-secondary">
+                        <i class="fas fa-chart-line"></i> تقرير الإيرادات
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="info-card">
+                    <h3>إجمالي الإيرادات</h3>
+                    <p id="totalRevenue">0</p>
+                </div>
+                <div class="info-card">
+                    <h3>المتأخرات</h3>
+                    <p id="totalDebts">0</p>
+                </div>
+                <div class="info-card">
+                    <h3>أعلى شهر إيرادات</h3>
+                    <p id="bestMonth">-</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <h3>سجل المدفوعات</h3>
+                <table class="data-table" id="paymentsTable">
+                    <thead><tr><th>العضو</th><th>المبلغ</th><th>التاريخ</th><th>طريقة الدفع</th></tr></thead>
+                    <tbody id="paymentsList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Workout Page -->
+        <div id="workoutPage" class="page">
+            <div class="page-header">
+                <h2>خطط التمارين الأسبوعية</h2>
+                <select id="workoutLevel" class="filter-select">
+                    <option value="beginner">مبتدئ</option>
+                    <option value="intermediate">متوسط</option>
+                    <option value="advanced">متقدم</option>
+                </select>
+            </div>
+            <div class="workout-week" id="workoutPlan"></div>
+        </div>
+
+        <!-- Nutrition Page -->
+        <div id="nutritionPage" class="page">
+            <div class="page-header">
+                <h2>الخطط الغذائية</h2>
+                <select id="nutritionGoal" class="filter-select">
+                    <option value="bulk">زيادة وزن</option>
+                    <option value="cut">تنشيف</option>
+                    <option value="muscle">بناء عضلات</option>
+                </select>
+            </div>
+            <div id="nutritionPlan" class="nutrition-plan"></div>
+        </div>
+
+        <!-- Progress Tracking Page -->
+        <div id="progressPage" class="page">
+            <div class="page-header">
+                <h2>تتبع تقدم الأعضاء</h2>
+                <select id="progressMemberSelect" class="filter-select"></select>
+            </div>
+            
+            <div class="progress-stats">
+                <div class="stats-row">
+                    <div class="info-card">
+                        <h3>الوزن الحالي</h3>
+                        <p id="currentWeight">-</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>الوزن السابق</h3>
+                        <p id="previousWeight">-</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>نسبة التغير</h3>
+                        <p id="weightChange">-</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3>تطور الوزن</h3>
+                <canvas id="weightProgressChart" width="400" height="200"></canvas>
+            </div>
+            
+            <div class="progress-actions">
+                <button id="addWeightRecordBtn" class="btn-primary">
+                    <i class="fas fa-plus"></i> إضافة قياس جديد
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <h3>سجل القياسات</h3>
+                <table class="data-table" id="progressTable">
+                    <thead><tr><th>التاريخ</th><th>الوزن (كجم)</th><th>نسبة الدهون</th><th>ملاحظات</th></tr></thead>
+                    <tbody id="progressList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BMI Page -->
+        <div id="bmiPage" class="page">
+            <div class="bmi-container">
+                <div class="bmi-box">
+                    <h2>حاسبة مؤشر كتلة الجسم</h2>
+                    <div class="bmi-inputs">
+                        <input type="number" id="bmiWeight" placeholder="الوزن (كجم)">
+                        <input type="number" id="bmiHeight" placeholder="الطول (سم)">
+                        <select id="bmiGender">
+                            <option value="male">ذكر</option>
+                            <option value="female">أنثى</option>
+                        </select>
+                        <input type="number" id="bmiAge" placeholder="العمر">
+                    </div>
+                    <button id="calculateBmiBtn" class="btn-primary">احسب</button>
+                    <div id="bmiAdvancedResult" class="bmi-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer Page -->
+        <div id="timerPage" class="page">
+            <div class="timer-container">
+                <div class="timer-box">
+                    <div class="timer-display" id="timerDisplay">00:00</div>
+                    <div class="timer-controls">
+                        <input type="number" id="timerMinutes" placeholder="الدقائق" min="0" value="1">
+                        <input type="number" id="timerSeconds" placeholder="الثواني" min="0" max="59" value="0">
+                    </div>
+                    <div class="timer-buttons">
+                        <button id="timerStart" class="btn-primary">بدء</button>
+                        <button id="timerPause" class="btn-secondary">إيقاف</button>
+                        <button id="timerReset" class="btn-secondary">إعادة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Page -->
+        <div id="calendarPage" class="page">
+            <div class="page-header">
+                <h2>تقويم الصالة</h2>
+            </div>
+            <div class="calendar-container" id="calendarContainer"></div>
+            <div class="calendar-events" id="calendarEvents"></div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('memberModal')">&times;</span>
+            <h2 id="modalTitle">إضافة عضو جديد</h2>
+            <form id="memberForm">
+                <input type="hidden" id="memberId">
+                <input type="text" id="memberName" placeholder="الاسم الكامل" required>
+                <input type="tel" id="memberPhone" placeholder="رقم الهاتف" required>
+                <input type="email" id="memberEmail" placeholder="البريد الإلكتروني">
+                <select id="memberPlan" required>
+                    <option value="شهري">شهري - 500 ج</option>
+                    <option value="3 أشهر">3 أشهر - 1200 ج</option>
+                    <option value="6 أشهر">6 أشهر - 2000 ج</option>
+                    <option value="سنوي">سنوي - 3500 ج</option>
+                </select>
+                <button type="submit" class="btn-primary">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('paymentModal')">&times;</span>
+            <h2>تسجيل دفعة</h2>
+            <form id="paymentForm">
+                <select id="paymentMemberId" required></select>
+                <input type="number" id="paymentAmount" placeholder="المبلغ" required>
+                <select id="paymentMethod">
+                    <option value="نقدي">نقدي</option>
+                    <option value="بطاقة">بطاقة</option>
+                    <option value="تحويل">تحويل بنكي</option>
+                </select>
+                <button type="submit" class="btn-primary">تسجيل</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="qrModal" class="modal">
+        <div class="modal-content" style="text-align:center">
+            <span class="close" onclick="closeModal('qrModal')">&times;</span>
+            <h3>QR Code الخاص بالعضو</h3>
+            <div id="memberQrCode"></div>
+            <p>يمكن للعضو حفظ هذا QR Code أو طباعته</p>
+            <button onclick="downloadQr()" class="btn-primary">
+                <i class="fas fa-download"></i> تحميل QR Code
+            </button>
+        </div>
+    </div>
+
+    <div id="weightRecordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('weightRecordModal')">&times;</span>
+            <h2>إضافة قياس جديد</h2>
+            <form id="weightRecordForm">
+                <input type="number" id="recordWeight" placeholder="الوزن (كجم)" step="0.1" required>
+                <input type="number" id="recordBodyFat" placeholder="نسبة الدهون" step="0.1">
+                <textarea id="recordNotes" placeholder="ملاحظات إضافية" rows="3"></textarea>
+                <button type="submit" class="btn-primary">حفظ القياس</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
